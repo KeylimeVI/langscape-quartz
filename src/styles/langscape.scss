@@ -1,0 +1,334 @@
+/* ==========================================================================
+   Langscape for Quartz v5
+   Custom writing-system fonts, directions, syntax trees, and merged tables.
+   ========================================================================== */
+
+/* Custom fonts ------------------------------------------------------------ */
+
+.langscape-note-font,
+.langscape-note-font p,
+.langscape-note-font li,
+.langscape-note-font blockquote,
+.langscape-note-font td,
+.langscape-note-font th,
+.langscape-note-font h1,
+.langscape-note-font h2,
+.langscape-note-font h3,
+.langscape-note-font h4,
+.langscape-note-font h5,
+.langscape-note-font h6 {
+  font-family: var(--langscape-font-family, var(--bodyFont)), var(--bodyFont);
+}
+
+.langscape-note-font code,
+.langscape-note-font pre,
+.langscape-font code,
+.langscape-font pre {
+  font-family: var(--codeFont);
+}
+
+.langscape-font.langscape-font {
+  font-family: var(--langscape-font-family, var(--bodyFont)), var(--bodyFont);
+}
+
+.langscape-font::spelling-error,
+.langscape-font::grammar-error {
+  text-decoration: none;
+  background: transparent;
+}
+
+/* Per-font option: disable bolding inside Markdown headers */
+:is(h1, h2, h3, h4, h5, h6) .langscape-font[data-langscape-no-header-bold="true"],
+.langscape-note-font:is([data-langscape-no-header-bold="true"], .langscape-no-header-bold)
+  :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 400;
+  font-synthesis-weight: none;
+}
+
+.langscape-font-block {
+  display: block;
+}
+
+.langscape-font-multiline {
+  white-space: pre-wrap;
+}
+
+/* Writing direction: Right-to-left (mirrored) ----------------------------- */
+/* Preserves normal LTR shaping/ligatures and mirrors visually. */
+
+.langscape-font[data-langscape-dir="rtl"] {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.langscape-font-block[data-langscape-dir="rtl"] {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: auto;
+  transform: scaleX(-1);
+}
+
+.langscape-note-font:is([data-langscape-dir="rtl"], .langscape-dir-rtl) {
+  transform: scaleX(-1);
+}
+
+.langscape-font[data-langscape-dir="rtl"] code,
+.langscape-note-font:is([data-langscape-dir="rtl"], .langscape-dir-rtl) code {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.langscape-font[data-langscape-dir="rtl"] pre,
+.langscape-note-font:is([data-langscape-dir="rtl"], .langscape-dir-rtl) pre,
+.langscape-note-font:is([data-langscape-dir="rtl"], .langscape-dir-rtl) .langscape-tree-block {
+  display: block;
+  transform: scaleX(-1);
+}
+
+.langscape-font[data-langscape-dir="rtl"] pre code,
+.langscape-note-font:is([data-langscape-dir="rtl"], .langscape-dir-rtl) pre code {
+  display: inline;
+  transform: none;
+}
+
+/* Writing direction: Right-to-left (native Unicode BiDi) ------------------ */
+
+.langscape-font[data-langscape-dir="rtl-native"],
+.langscape-note-font:is([data-langscape-dir="rtl-native"], .langscape-dir-rtl-native) {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.langscape-font-block[data-langscape-dir="rtl-native"],
+.langscape-note-font:is([data-langscape-dir="rtl-native"], .langscape-dir-rtl-native) {
+  direction: rtl;
+  text-align: right;
+}
+
+.langscape-font-block[data-langscape-dir="rtl-native"] {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.langscape-font[data-langscape-dir="rtl-native"] code,
+.langscape-font[data-langscape-dir="rtl-native"] pre,
+.langscape-note-font:is([data-langscape-dir="rtl-native"], .langscape-dir-rtl-native) code,
+.langscape-note-font:is([data-langscape-dir="rtl-native"], .langscape-dir-rtl-native) pre,
+.langscape-note-font:is([data-langscape-dir="rtl-native"], .langscape-dir-rtl-native)
+  .langscape-tree-block {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+/* Writing direction: Vertical (top-to-bottom, preserving ligatures) ------- */
+
+.langscape-font[data-langscape-dir="vertical-rl"],
+.langscape-note-font:is([data-langscape-dir="vertical-rl"], .langscape-dir-vertical-rl) {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+}
+
+.langscape-font[data-langscape-dir="vertical-lr"],
+.langscape-note-font:is([data-langscape-dir="vertical-lr"], .langscape-dir-vertical-lr) {
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+}
+
+span.langscape-font[data-langscape-dir^="vertical-"]:not(.langscape-font-block) {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1.35;
+}
+
+.langscape-font-block[data-langscape-dir^="vertical-"] {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: auto;
+  max-height: min(65vh, 28em);
+  overflow-x: auto;
+  overflow-y: hidden;
+  line-height: 1.5;
+  padding: 4px 0;
+}
+
+.langscape-font-block[data-langscape-dir^="vertical-"] > p {
+  margin-block: 0.6em;
+  margin-inline: 0;
+}
+
+.langscape-font-block[data-langscape-dir^="vertical-"] > p:first-child {
+  margin-block-start: 0;
+}
+
+.langscape-font-block[data-langscape-dir^="vertical-"] > p:last-child {
+  margin-block-end: 0;
+}
+
+.langscape-note-font:is(
+    [data-langscape-dir^="vertical-"],
+    .langscape-dir-vertical-rl,
+    .langscape-dir-vertical-lr
+  ) {
+  max-height: 75vh;
+  overflow-x: auto;
+}
+
+.langscape-font[data-langscape-dir^="vertical-"] code,
+.langscape-font[data-langscape-dir^="vertical-"] pre,
+.langscape-note-font:is(
+    [data-langscape-dir^="vertical-"],
+    .langscape-dir-vertical-rl,
+    .langscape-dir-vertical-lr
+  )
+  code,
+.langscape-note-font:is(
+    [data-langscape-dir^="vertical-"],
+    .langscape-dir-vertical-rl,
+    .langscape-dir-vertical-lr
+  )
+  pre,
+.langscape-note-font:is(
+    [data-langscape-dir^="vertical-"],
+    .langscape-dir-vertical-rl,
+    .langscape-dir-vertical-lr
+  )
+  .langscape-tree-block {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+
+/* Syntax trees ------------------------------------------------------------ */
+
+.langscape-tree-block {
+  margin: 1rem 0;
+  overflow-x: auto;
+  padding: 0.5rem 0.5rem 0.75rem;
+  scrollbar-width: thin;
+}
+
+.langscape-tree {
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  min-width: 100%;
+  position: relative;
+}
+
+.langscape-tree.is-align-left {
+  justify-content: flex-start;
+  padding-left: 2px;
+}
+
+.langscape-tree-edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--gray);
+  z-index: 0;
+}
+
+.langscape-tree-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.langscape-tree-label-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.langscape-tree-children {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  position: relative;
+  flex-shrink: 0;
+  padding-top: 32px;
+}
+
+.langscape-tree-children > .langscape-tree-node {
+  padding: 0 4px;
+}
+
+.langscape-tree-label {
+  display: inline-block;
+  max-width: 22rem;
+  min-width: 1.9rem;
+  padding: 3px 6px;
+  color: var(--dark);
+  font-family: var(--codeFont);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.langscape-tree-label.has-subtext {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.langscape-tree-label-main {
+  white-space: pre;
+  padding-bottom: 0.24em;
+}
+
+.langscape-tree-subtext {
+  display: inline-block;
+  margin-left: 0.14em;
+  font-size: 0.6875em;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--gray);
+  white-space: pre;
+}
+
+.langscape-tree-subtext + .langscape-tree-subtext {
+  margin-left: 0.32em;
+}
+
+.langscape-tree-empty {
+  color: var(--gray);
+  opacity: 0.55;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+/* Merged Markdown tables -------------------------------------------------- */
+
+.langscape-merged-table td.langscape-table-anchor,
+.langscape-merged-table th.langscape-table-anchor {
+  vertical-align: middle;
+}
+
+.langscape-merged-table > tbody > tr.langscape-table-header-row > th {
+  font-weight: 700;
+  text-align: left;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 2px solid var(--gray);
+}
+
+/* Audio-only WebM embeds -------------------------------------------------- */
+
+audio.langscape-audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.75rem 0;
+}
