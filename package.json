@@ -1,0 +1,257 @@
+{
+  "name": "@langscape/quartz",
+  "version": "0.1.0",
+  "description": "Quartz v5 transformer plugin for Langscape: custom writing-system fonts and directions, syntax trees, merged Markdown tables, and audio-only WebM embeds.",
+  "type": "module",
+  "license": "MIT",
+  "author": "KeylimeVI",
+  "homepage": "https://github.com/KeylimeVI/langscape-quartz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KeylimeVI/langscape-quartz.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KeylimeVI/langscape-quartz/issues"
+  },
+  "keywords": [
+    "quartz",
+    "quartz-plugin",
+    "langscape",
+    "conlang",
+    "conlanging",
+    "obsidian",
+    "fonts",
+    "syntax-trees",
+    "markdown-tables",
+    "remark",
+    "rehype"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "vfile": "^6.0.3"
+  },
+  "peerDependenciesMeta": {
+    "vfile": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@quartz-community/types": "^1.7.0",
+    "@quartz-community/utils": "^1.3.6",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@quartz-community/github-flavored-markdown": "^2.2.2",
+    "@quartz-community/obsidian-flavored-markdown": "^2.6.0",
+    "@quartz-community/table-of-contents": "^1.0.0",
+    "@types/hast": "^3.0.4",
+    "@types/jsdom": "^30.0.0",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.5",
+    "hast-util-to-html": "^9.0.5",
+    "jsdom": "^26.1.0",
+    "mdast-util-to-string": "^4.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sass": "^1.97.3",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.3",
+    "unified": "^11.0.5",
+    "vfile": "^6.0.3",
+    "vitest": "^3.2.4"
+  },
+  "quartz": {
+    "name": "langscape",
+    "displayName": "Langscape",
+    "description": "Custom writing-system fonts and directions, syntax trees ({tree: ...}), merged Markdown tables (<, ^, >), and audio-only WebM embeds from Langscape.",
+    "category": "transformer",
+    "version": "0.1.0",
+    "quartzVersion": ">=5.1.0",
+    "dependencies": [],
+    "defaultOrder": 25,
+    "defaultEnabled": true,
+    "defaultOptions": {
+      "enableFonts": true,
+      "enableTrees": true,
+      "enableTables": true,
+      "enableAudioWebmFix": true,
+      "treeAlignment": "center",
+      "settingsPath": "",
+      "fontDirs": [],
+      "fonts": [],
+      "assetPrefix": "langscape/fonts"
+    },
+    "configSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enableFonts": {
+          "type": "boolean",
+          "description": "Transform Langscape custom font spans, multi-line font blocks, and note-level langscape-font frontmatter, and emit @font-face CSS and font assets."
+        },
+        "enableTrees": {
+          "type": "boolean",
+          "description": "Transform {tree: ...} paragraphs into Langscape syntax tree diagrams with diagonal SVG connectors."
+        },
+        "enableTables": {
+          "type": "boolean",
+          "description": "Transform Markdown tables using Langscape merge markers (<, ^, >) into semantic colspan/rowspan HTML tables."
+        },
+        "enableAudioWebmFix": {
+          "type": "boolean",
+          "description": "Upgrade audio-only .webm embeds (such as Langscape Quick Audio Recorder clips) from <video> to <audio>."
+        },
+        "treeAlignment": {
+          "type": "string",
+          "enum": [
+            "center",
+            "left"
+          ],
+          "description": "Default horizontal alignment for rendered syntax trees."
+        },
+        "settingsPath": {
+          "type": "string",
+          "description": "Optional path to a Langscape settings file (.obsidian/plugins/langscape/data.json or langscape.json). Auto-detected when omitted."
+        },
+        "fontDirs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional extra directories to scan for custom font files (.ttf, .otf, .woff, .woff2, .ttc) in addition to Quartz's content directory."
+        },
+        "fonts": {
+          "type": "array",
+          "description": "Explicit font definitions or per-font overrides (nickname, alias/name, direction, disableHeaderBold, path, url).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "alias": {
+                "type": "string"
+              },
+              "nickname": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "ltr",
+                  "rtl",
+                  "rtl-native",
+                  "vertical-rl",
+                  "vertical-lr"
+                ]
+              },
+              "disableHeaderBold": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "assetPrefix": {
+          "type": "string",
+          "description": "Target directory under static/plugins/ where discovered local font files are copied."
+        }
+      }
+    },
+    "optionSchema": {
+      "enableFonts": {
+        "type": "boolean",
+        "description": "Enable custom writing-system fonts and directions"
+      },
+      "enableTrees": {
+        "type": "boolean",
+        "description": "Enable {tree: ...} syntax tree rendering"
+      },
+      "enableTables": {
+        "type": "boolean",
+        "description": "Enable merged Markdown table cells (<, ^, >)"
+      },
+      "enableAudioWebmFix": {
+        "type": "boolean",
+        "description": "Render audio-only .webm recordings as <audio>"
+      },
+      "treeAlignment": {
+        "type": "enum",
+        "values": [
+          "center",
+          "left"
+        ],
+        "description": "Default syntax tree alignment"
+      },
+      "settingsPath": {
+        "type": "string",
+        "description": "Path to Langscape data.json or langscape.json manifest"
+      },
+      "assetPrefix": {
+        "type": "string",
+        "description": "Subdirectory under static/plugins/ for font assets"
+      }
+    },
+    "capabilities": {
+      "provides": {
+        "data": [
+          "langscapeFont"
+        ],
+        "dom": [
+          ".langscape-font",
+          ".langscape-note-font",
+          ".langscape-tree-block",
+          ".langscape-merged-table"
+        ]
+      }
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
