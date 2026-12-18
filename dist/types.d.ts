@@ -1,0 +1,107 @@
+type FontSourceKind = "vault" | "url";
+type FontDirection = "ltr" | "rtl" | "rtl-native" | "vertical-rl" | "vertical-lr";
+declare const FONT_DIRECTIONS: readonly FontDirection[];
+type TreeAlignment = "center" | "left";
+interface FontRecord {
+    id: string;
+    /** CSS font-family value. */
+    family: string;
+    /** Display name (matches family after alias/override resolution). */
+    displayName: string;
+    /** Optional short code used by `{nickname: text}` and `'''nickname text'''`. */
+    nickname?: string;
+    /** Per-font writing direction (defaults to `"ltr"` when omitted). */
+    direction?: FontDirection;
+    /** When true, headings using this font render at normal weight instead of bold. */
+    disableHeaderBold?: boolean;
+    /** Generated CSS class carrying the `--langscape-font-family` variable. */
+    className: string;
+    source: FontSourceKind;
+    /** Content/vault-relative POSIX path for `source === "vault"`. */
+    path?: string;
+    /** Absolute filesystem path for `source === "vault"`. */
+    absPath?: string;
+    /** Remote font URL for `source === "url"`. */
+    url?: string;
+    /** CSS `format(...)` hint (e.g. `"truetype"`, `"opentype"`, `"woff2"`). */
+    format?: string;
+    /** Relative asset filename under `static/plugins/<assetPrefix>/` for local fonts. */
+    assetFile?: string;
+    /** Settings entry id when configured via `customFonts` or explicit `fonts`. */
+    customId?: string;
+}
+interface LangscapeFontOption {
+    /** Optional stable identifier. */
+    id?: string;
+    /** Font display/family name (or alias when paired with `path`). */
+    name?: string;
+    /** Alias overriding the parsed OpenType family name. */
+    alias?: string;
+    /** Short inline span nickname (`{nickname: text}`). */
+    nickname?: string;
+    /** Relative or absolute path to a local font file. */
+    path?: string;
+    /** Remote URL to a web font (`.woff2`, `.ttf`, `.otf`, etc.). */
+    url?: string;
+    /** Per-font writing direction. */
+    direction?: FontDirection;
+    /** Disable bold weight on headings using this font. */
+    disableHeaderBold?: boolean;
+    /** Whether this font entry is enabled (defaults to `true`). */
+    enabled?: boolean;
+}
+/**
+ * Subset of Langscape's Obsidian `data.json` (or a standalone `langscape.json` manifest)
+ * consumed by `@langscape/quartz`.
+ */
+interface LangscapeSettingsFile {
+    fontNicknames?: Record<string, string>;
+    fontAliases?: Record<string, string>;
+    fontDirections?: Record<string, FontDirection | string>;
+    fontDisableHeaderBold?: Record<string, boolean>;
+    customFonts?: Array<{
+        id?: string;
+        name?: string;
+        path?: string;
+        url?: string;
+        enabled?: boolean;
+        sample?: string;
+    }>;
+    /** Optional simplified font array (alternative to Obsidian's parallel maps). */
+    fonts?: LangscapeFontOption[];
+    /** Optional default tree alignment from Langscape settings. */
+    treeAlignment?: TreeAlignment;
+}
+interface LangscapeOptions {
+    /** Enable custom writing-system font spans, frontmatter fonts, and `@font-face` CSS. */
+    enableFonts: boolean;
+    /** Enable `{tree: ...}` syntax tree rendering. */
+    enableTrees: boolean;
+    /** Enable merged Markdown table cell markers (`<`, `^`, `>`). */
+    enableTables: boolean;
+    /** Upgrade audio-only `.webm` embeds (e.g. Langscape Quick Audio Recorder) to `<audio>`. */
+    enableAudioWebmFix: boolean;
+    /** Default alignment for syntax trees (`"center"` or `"left"`). */
+    treeAlignment: TreeAlignment;
+    /**
+     * Optional explicit path to a Langscape settings file (e.g. `.obsidian/plugins/langscape/data.json`
+     * or `langscape.json`). When empty/omitted, common paths are probed automatically.
+     */
+    settingsPath: string;
+    /**
+     * Extra directories to scan for font files in addition to Quartz's content directory.
+     */
+    fontDirs: string[];
+    /** Explicit font declarations or overrides merged on top of discovered fonts and settings. */
+    fonts: LangscapeFontOption[];
+    /** Target folder below `static/plugins/` where local font assets are emitted. */
+    assetPrefix: string;
+}
+declare const DEFAULT_LANGSCAPE_OPTIONS: LangscapeOptions;
+declare module "vfile" {
+    interface DataMap {
+        langscapeFont?: FontRecord;
+    }
+}
+
+export { DEFAULT_LANGSCAPE_OPTIONS, FONT_DIRECTIONS, type FontDirection, type FontRecord, type FontSourceKind, type LangscapeFontOption, type LangscapeOptions, type LangscapeSettingsFile, type TreeAlignment };
