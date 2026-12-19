@@ -332,3 +332,690 @@ audio.langscape-audio {
   max-width: 100%;
   margin: 0.75rem 0;
 }
+
+/* Shared view headers, tabs, and syntax highlighting ---------------------- */
+
+.langscape-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--lightgray);
+  background: color-mix(in srgb, var(--lightgray) 35%, var(--light));
+}
+
+.langscape-view-ident {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.langscape-view-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: var(--highlight);
+  color: var(--secondary);
+}
+
+.langscape-view-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--dark);
+}
+
+.langscape-view-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.langscape-view-tabs {
+  display: inline-flex;
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--light);
+}
+
+.langscape-view-tab,
+.langscape-copy-btn,
+.langscape-ps-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--darkgray);
+  font-family: var(--bodyFont);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.langscape-view-tab {
+  border: 0;
+  border-radius: 0;
+}
+
+.langscape-view-tab.is-active,
+.langscape-ps-toggle-btn.is-active {
+  background: var(--secondary);
+  color: var(--light);
+  border-color: var(--secondary);
+}
+
+.langscape-copy-btn:hover,
+.langscape-ps-toggle-btn:hover {
+  border-color: var(--secondary);
+  color: var(--dark);
+}
+
+.langscape-view-missing {
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--lightgray);
+  border-radius: 8px;
+  color: var(--gray);
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}
+
+/* Code blocks (Lash & Lexurgy) -------------------------------------------- */
+
+.langscape-code-pre {
+  margin: 0;
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  background: transparent;
+  border: 0;
+  font-family: var(--codeFont);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.langscape-code-pre > code {
+  display: block;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+.langscape-code-line {
+  display: flex;
+  padding: 0 0.85rem;
+  white-space: pre;
+}
+
+.langscape-code-ln {
+  flex: none;
+  width: 2.2rem;
+  padding-right: 0.75rem;
+  text-align: right;
+  color: var(--gray);
+  opacity: 0.65;
+  user-select: none;
+}
+
+.langscape-code-text {
+  flex: 1 1 auto;
+}
+
+.langscape-syntax-comment { color: var(--gray); font-style: italic; }
+.langscape-syntax-keyword { color: #7c3aed; font-weight: 600; }
+.langscape-syntax-operator { color: #b45309; font-weight: 600; }
+.langscape-syntax-punctuation { color: var(--gray); }
+.langscape-syntax-string { color: #15803d; }
+.langscape-syntax-capture { color: #0369a1; font-weight: 600; }
+.langscape-syntax-featureName { color: #0f766e; }
+.langscape-syntax-featureValue { color: #0e7490; }
+.langscape-syntax-ruleName { color: #be185d; font-weight: 600; }
+.langscape-syntax-elementName { color: var(--secondary); font-weight: 600; }
+.langscape-syntax-elementRef { color: #9333ea; }
+.langscape-syntax-symbol { color: #b91c1c; font-weight: 600; }
+.langscape-syntax-number { color: #c2410c; }
+
+:root[saved-theme="dark"] {
+  .langscape-syntax-keyword { color: #c4b5fd; }
+  .langscape-syntax-operator { color: #fbbf24; }
+  .langscape-syntax-string { color: #86efac; }
+  .langscape-syntax-capture { color: #7dd3fc; }
+  .langscape-syntax-featureName { color: #5eead4; }
+  .langscape-syntax-featureValue { color: #67e8f9; }
+  .langscape-syntax-ruleName { color: #f9a8d4; }
+  .langscape-syntax-elementRef { color: #d8b4fe; }
+  .langscape-syntax-symbol { color: #fca5a5; }
+  .langscape-syntax-number { color: #fdba74; }
+}
+
+/* Phoneme statistics viewer (.phonstats) ---------------------------------- */
+
+.langscape-ps-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.langscape-ps-root.is-embedded {
+  border: 1px solid var(--lightgray);
+  border-radius: 10px;
+  padding: 0 0 0.85rem;
+  overflow: hidden;
+}
+
+.langscape-ps-root.is-embedded > .langscape-ps-summary,
+.langscape-ps-root.is-embedded > .langscape-ps-chart-card,
+.langscape-ps-root.is-embedded > .langscape-ps-table-wrap,
+.langscape-ps-root.is-embedded > .langscape-ps-warnings {
+  margin-inline: 0.85rem;
+}
+
+.langscape-ps-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lightgray) 28%, var(--light));
+}
+
+.langscape-ps-summary-metrics {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.4rem;
+}
+
+.langscape-ps-summary-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.langscape-ps-summary-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.langscape-ps-summary-label {
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+
+.langscape-ps-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.langscape-ps-pill {
+  font-size: 0.75rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--darkgray);
+}
+
+.langscape-ps-pill.is-accent {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.langscape-ps-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #d97706;
+  background: color-mix(in srgb, #f59e0b 12%, var(--light));
+  font-size: 0.84rem;
+}
+
+.langscape-ps-chart-card {
+  position: relative;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  background: var(--light);
+  padding: 0.85rem 1rem 0.75rem;
+  overflow: visible;
+}
+
+.langscape-ps-chart-card:empty {
+  display: none;
+}
+
+.langscape-ps-chart-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.langscape-ps-select {
+  font-family: var(--bodyFont);
+  font-size: 0.78rem;
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  background: var(--light);
+  color: var(--dark);
+}
+
+.langscape-ps-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+}
+
+.langscape-ps-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--bodyFont);
+  font-size: 0.74rem;
+  color: var(--gray);
+  cursor: pointer;
+}
+
+.langscape-ps-legend-item:hover {
+  background: var(--highlight);
+  color: var(--dark);
+}
+
+.langscape-ps-legend-item.is-selected {
+  background: var(--highlight);
+  border-color: var(--secondary);
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.langscape-ps-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.langscape-ps-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+}
+
+.langscape-ps-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+}
+
+.langscape-ps-yaxis {
+  position: relative;
+  width: 2.5rem;
+  flex: none;
+  height: 220px;
+  margin-bottom: 28px;
+}
+
+.langscape-ps-ytick {
+  position: absolute;
+  right: 4px;
+  transform: translateY(50%);
+  font-size: 0.7rem;
+  color: var(--gray);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.langscape-ps-plot-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.langscape-ps-plot {
+  position: relative;
+  min-width: 100%;
+  width: fit-content;
+  border-left: 1px solid var(--lightgray);
+}
+
+.langscape-ps-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 220px;
+  border-bottom: 1px solid var(--gray);
+  pointer-events: none;
+}
+
+.langscape-ps-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--lightgray);
+  opacity: 0.65;
+}
+
+.langscape-ps-bars {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding-inline: 6px;
+  width: 100%;
+}
+
+.langscape-ps-bar-col {
+  flex: 1 1 0;
+  min-width: 28px;
+  max-width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.langscape-ps-bar-track {
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: 3px;
+}
+
+.langscape-ps-bar-rect {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  transition: opacity 0.12s ease;
+}
+
+.langscape-ps-bar-col:hover .langscape-ps-bar-rect,
+.langscape-ps-bar-col:focus-visible .langscape-ps-bar-rect {
+  opacity: 0.82;
+}
+
+.langscape-ps-xlabel {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--codeFont);
+  font-size: 0.78rem;
+  color: var(--darkgray);
+  white-space: nowrap;
+}
+
+.langscape-ps-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  min-width: 150px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  font-size: 0.76rem;
+  color: var(--darkgray);
+}
+
+.langscape-ps-tooltip.is-hidden {
+  display: none;
+}
+
+.langscape-ps-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.langscape-ps-phoneme-token {
+  font-family: var(--codeFont);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--dark);
+}
+
+.langscape-ps-tooltip-group {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--lightgray);
+  color: var(--darkgray);
+}
+
+.langscape-ps-tooltip-line {
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.langscape-ps-table-wrap {
+  overflow-x: auto;
+}
+
+.langscape-ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.langscape-ps-cell-phoneme {
+  font-family: var(--codeFont);
+  font-weight: 600;
+}
+
+/* Lash automation viewer (.lash) & Lexurgy (.lsc) ------------------------- */
+
+.langscape-lash-root,
+.langscape-lsc-root {
+  border: 1px solid var(--lightgray);
+  border-radius: 10px;
+  background: var(--light);
+  overflow: hidden;
+  margin: 0.75rem 0;
+}
+
+.langscape-lash-panel {
+  padding: 0.85rem;
+}
+
+.langscape-lash-panel[data-langscape-lash-panel="code"] {
+  padding: 0;
+}
+
+.langscape-lash-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.langscape-lash-pipeline + .langscape-lash-pipeline {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--lightgray);
+}
+
+.langscape-lash-pipeline-title {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray);
+}
+
+.langscape-lash-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.langscape-lash-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.langscape-lash-connector {
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--gray);
+  user-select: none;
+}
+
+.langscape-lash-block {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--lightgray);
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--lightgray) 20%, var(--light));
+  font-size: 0.85rem;
+}
+
+.langscape-lash-block.is-nested {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.langscape-lash-block.is-source { border-left-color: #2563eb; }
+.langscape-lash-block.is-step { border-left-color: #7c3aed; }
+.langscape-lash-block.is-stage { border-left-color: #be185d; }
+.langscape-lash-block.is-dest { border-left-color: #15803d; }
+
+.langscape-lash-block-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.langscape-lash-block-kind {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--gray);
+}
+
+.langscape-lash-subflows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  padding-left: 0.65rem;
+  border-left: 2px solid var(--lightgray);
+}
+
+.langscape-lash-subflow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+  font-size: 0.82rem;
+}
+
+.langscape-lash-inline,
+.langscape-lash-mini-expr {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.langscape-lash-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  background: var(--highlight);
+  color: var(--darkgray);
+}
+
+.langscape-lash-chip {
+  font-family: var(--codeFont);
+  font-size: 0.8rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 5px;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  text-decoration: none;
+}
+
+a.langscape-lash-chip:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.langscape-lash-arrow-inline {
+  color: var(--gray);
+  font-weight: 600;
+}
+
+.langscape-lash-note {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--gray);
+  border-bottom: 1px solid var(--lightgray);
+}
+
+.langscape-lsc-rules {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.5rem 0.85rem;
+  border-bottom: 1px solid var(--lightgray);
+  font-size: 0.76rem;
+}
+
+.langscape-lsc-rules-label {
+  font-weight: 600;
+  color: var(--gray);
+  margin-right: 0.25rem;
+}
+
+.langscape-lsc-rule-pill {
+  font-family: var(--codeFont);
+  font-size: 0.74rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--highlight);
+  color: var(--dark);
+}

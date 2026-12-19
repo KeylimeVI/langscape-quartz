@@ -164,6 +164,6 @@ describe("Full Quartz v5 plugin pipeline integration (Langscape 25 -> GFM 30 -> 
     expect(res.assets![0]!.to).toMatch(/^langscape\/fonts\/noto-sans-gothic-.*\.ttf$/);
     expect(res.css![0]!.content).toContain("@font-face");
     expect(res.css![0]!.content).toContain(".langscape-tree-block");
-    expect(res.js).toHaveLength(1);
+    expect(res.js).toHaveLength(2);
   });
 });

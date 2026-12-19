@@ -4,6 +4,8 @@ import type {
   CSSResource,
   JSResource,
   QuartzTransformerPlugin,
+  QuartzPageTypePluginInstance,
+  QuartzTransformerPluginInstance,
   StaticAsset,
 } from "@quartz-community/types";
 import type { Root as HastRoot } from "hast";
@@ -14,6 +16,7 @@ import {
 } from "./types";
 import { loadFontCatalog, type FontCatalog } from "./fonts/catalog";
 import {
+  applyFontsToHast,
   applyTranscludedNoteFonts,
   rehypeUnwrapLangscapeRaw,
   remarkLangscapeFonts,
@@ -21,8 +24,10 @@ import {
 import { remarkLangscapeTrees } from "./trees/plugin";
 import { rehypeLangscapeTables, remarkLangscapeTables } from "./tables/plugin";
 import { upgradeAudioOnlyWebmVideos } from "./audio/webm";
+import { createLangscapePageTypeHooks, remarkLangscapeViews } from "./pages/plugin";
 import langscapeCss from "./styles/langscape.scss";
 import treeEdgesScript from "./scripts/tree-edges.inline";
+import langscapeViewsScript from "./scripts/langscape-views.inline";
 
 interface ResolvedOptions extends LangscapeOptions {
   /** Whether the user explicitly specified `treeAlignment` in plugin options. */
@@ -54,7 +59,12 @@ function resolveOptions(userOpts?: Partial<LangscapeOptions>): ResolvedOptions {
  * - Audio-only `.webm` embed detection (upgrades Langscape Quick Audio Recorder clips from
  *   `<video>` to `<audio>`)
  */
-export const Langscape: QuartzTransformerPlugin<Partial<LangscapeOptions>> = (userOpts) => {
+export type LangscapePluginInstance = QuartzTransformerPluginInstance &
+  QuartzPageTypePluginInstance;
+
+export const Langscape: (
+  userOpts?: Partial<LangscapeOptions>,
+) => LangscapePluginInstance = (userOpts) => {
   const opts = resolveOptions(userOpts);
 
   // Cache the resolved catalog per `(buildId, contentDir)` so worker threads, markdown/html
@@ -84,11 +94,29 @@ export const Langscape: QuartzTransformerPlugin<Partial<LangscapeOptions>> = (us
     return getCatalog(ctx).treeAlignment ?? opts.treeAlignment;
   };
 
+  const pageHooks = createLangscapePageTypeHooks({
+    enablePhonstats: opts.enablePhonstats,
+    enableLash: opts.enableLash,
+    enableLexurgy: opts.enableLexurgy,
+  });
+
   return {
     name: "Langscape",
+    ...pageHooks,
 
     markdownPlugins(ctx: BuildCtx): PluggableList {
       const plugins: PluggableList = [];
+
+      // 0. Catch standalone ![[*.phonstats|lash|lsc]] embeds and fenced views before OFM / fonts.
+      if (opts.enablePhonstats || opts.enableLash || opts.enableLexurgy) {
+        plugins.push(
+          remarkLangscapeViews({
+            enablePhonstats: opts.enablePhonstats,
+            enableLash: opts.enableLash,
+            enableLexurgy: opts.enableLexurgy,
+          }),
+        );
+      }
 
       // 1. Trees MUST run before fonts: tree labels can contain `{nick: text}` font spans,
       // and the tree parser needs balanced raw braces before font spans are rewritten.
@@ -144,12 +172,22 @@ export const Langscape: QuartzTransformerPlugin<Partial<LangscapeOptions>> = (us
       return plugins;
     },
 
+    virtualPageHtmlPlugins(ctx: BuildCtx): PluggableList {
+      if (!opts.enableFonts) return [];
+      return [
+        () => (tree: HastRoot) => {
+          applyFontsToHast(tree, getCatalog(ctx));
+        },
+      ];
+    },
+
     renderTransforms(ctx: BuildCtx) {
       return {
         after: [
           (root, slug, componentData) => {
             if (opts.enableFonts) {
               applyTranscludedNoteFonts(root, componentData, String(slug));
+              applyFontsToHast(root, getCatalog(ctx));
             }
             if (opts.enableAudioWebmFix) {
               upgradeAudioOnlyWebmVideos(
@@ -188,6 +226,14 @@ export const Langscape: QuartzTransformerPlugin<Partial<LangscapeOptions>> = (us
       if (opts.enableTrees) {
         js.push({
           script: treeEdgesScript,
+          loadTime: "afterDOMReady",
+          contentType: "inline",
+        });
+      }
+
+      if (opts.enablePhonstats || opts.enableLash || opts.enableLexurgy) {
+        js.push({
+          script: langscapeViewsScript,
           loadTime: "afterDOMReady",
           contentType: "inline",
         });

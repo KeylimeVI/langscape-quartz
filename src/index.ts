@@ -1,5 +1,6 @@
 export { Langscape } from "./transformer";
 export { Langscape as default } from "./transformer";
+export type { LangscapePluginInstance } from "./transformer";
 
 export { createFontCatalog, loadFontCatalog, type FontCatalog } from "./fonts/catalog";
 export {
@@ -64,6 +65,16 @@ export {
 } from "./trees/model";
 export { buildSyntaxTreeHast } from "./trees/render";
 export { isAudioOnlyWebmBytes, isAudioOnlyWebmFile } from "./audio/webm";
+export { buildPhonstatsHast, evaluatePhonstatsSource } from "./phonstats/render";
+export { readPhonemeStatsDoc, type PhonemeStatsDoc } from "./phonstats/model";
+export { analyzeWords, type PhonemeStatsReport } from "./phonstats/analyze";
+export { extractLexurgyPhonology, type LexurgyPhonology } from "./phonstats/lexurgy";
+export { buildLashHast, buildLashCodeHast } from "./lash/render";
+export { parseLash } from "./lash/parser";
+export { lashToVisual } from "./lash/visual-parse";
+export { tokenizeLashLine } from "./lash/highlight";
+export { buildLexurgyHast } from "./lexurgy/render";
+export { tokenizeLexurgyLine, initialLexurgyState } from "./lexurgy/highlight";
 
 export {
   DEFAULT_LANGSCAPE_OPTIONS,

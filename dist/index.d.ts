@@ -1,4 +1,4 @@
-import { QuartzTransformerPlugin, StaticAsset } from '@quartz-community/types';
+import { QuartzTransformerPluginInstance, QuartzPageTypePluginInstance, StaticAsset, ProcessedContent } from '@quartz-community/types';
 export { BuildCtx, QuartzTransformerPlugin, QuartzTransformerPluginInstance, StaticAsset, StaticResources } from '@quartz-community/types';
 import { LangscapeOptions, FontRecord, TreeAlignment, FontDirection } from './types.js';
 export { DEFAULT_LANGSCAPE_OPTIONS, FONT_DIRECTIONS, FontSourceKind, LangscapeFontOption, LangscapeSettingsFile } from './types.js';
@@ -19,7 +19,8 @@ import { Properties, Element } from 'hast';
  * - Audio-only `.webm` embed detection (upgrades Langscape Quick Audio Recorder clips from
  *   `<video>` to `<audio>`)
  */
-declare const Langscape: QuartzTransformerPlugin<Partial<LangscapeOptions>>;
+type LangscapePluginInstance = QuartzTransformerPluginInstance & QuartzPageTypePluginInstance;
+declare const Langscape: (userOpts?: Partial<LangscapeOptions>) => LangscapePluginInstance;
 
 interface FontCatalog {
     records: FontRecord[];
@@ -236,4 +237,481 @@ declare function buildSyntaxTreeHast(root: SyntaxTreeNode, catalog: FontCatalog 
 declare function isAudioOnlyWebmBytes(bytes: Uint8Array): boolean;
 declare function isAudioOnlyWebmFile(absPath: string): boolean;
 
-export { type DomTableRow, type FindFontSpansOptions, type FontCatalog, FontDirection, type FontInspection, FontRecord, type FontSpan, type FontSpanSegment, Langscape, LangscapeOptions, type MarkdownTable, type MergeGroup, type ParsedFontNames, type SyntaxTreeLabelSegment, type SyntaxTreeNode, type TableAlign, type TableCell, type TableLayout, TreeAlignment, type UnclosedFontOpener, buildFontFaceCss, buildSyntaxTreeHast, classNameForId, createFontCatalog, Langscape as default, escapeCssString, findFontSpans, findTables, findUnclosedFontOpener, fontDirection, fontElementProperties, fontFaceSource, fontFamilyAttribute, fontFamilyValue, fontFormatFromPath, formatFontSpan, hasFontMarkup, hasMarkers, hasMerges, humanizeFontFilename, inspectFontData, isAudioOnlyWebmBytes, isAudioOnlyWebmFile, isEscaped, isFontFile, isRtlDirection, isVerticalDirection, loadFontCatalog, makeFontId, normalizeFontDirection, noteFontCssClasses, parseFontNames, parseFontSpanSegments, parseSyntaxTreeLabel, parseSyntaxTreeLine, parseTableAt, resolveLayout, sanitizeFamilyName, serializeSyntaxTree, slugify, tableFromDomRows, unescapeOpeners };
+interface LexurgyFeatureDef {
+    name: string;
+    kind: "binary" | "multivalued";
+    values: string[];
+    /** Default value marked with `*` in Lexurgy, if any. */
+    defaultValue?: string;
+    isSyllable: boolean;
+}
+interface LexurgyDiacritic {
+    symbol: string;
+    position: "after" | "before";
+    isSyllable: boolean;
+    /** Feature assignments applied when this diacritic attaches to a symbol. */
+    features: Record<string, string>;
+}
+interface LexurgyPhonology {
+    /** Base phoneme symbols declared via `Symbol` (and literal `Class` members). */
+    symbols: string[];
+    /** Declared `Diacritic` entries (segmental and syllable-level). */
+    diacritics: LexurgyDiacritic[];
+    /** Declared non-syllable `Feature` definitions (binary and multivalued). */
+    features: LexurgyFeatureDef[];
+    /** Resolved per-symbol feature assignments: symbol -> { featureName: value }. */
+    symbolFeatures: Map<string, Record<string, string>>;
+    /** Resolved `Class` definitions mapping class name -> member symbols. */
+    classes: Map<string, string[]>;
+    /** Feature names set by at least one segmental `Diacritic` (e.g. aspirated, long, nasal). */
+    diacriticFeatures: Set<string>;
+}
+/**
+ * Extract phoneme symbols, diacritics, features (binary & multivalued),
+ * per-symbol feature assignments, and classes from a Lexurgy `.lsc` file.
+ */
+declare function extractLexurgyPhonology(source: string): LexurgyPhonology;
+
+type PhonStatsInput = {
+    id: string;
+    kind: "text";
+    value: string;
+} | {
+    id: string;
+    kind: "folder-property";
+    folder: string;
+    property: string;
+} | {
+    id: string;
+    kind: "folder-titles";
+    folder: string;
+} | {
+    id: string;
+    kind: "note-property";
+    file: string;
+    property: string;
+} | {
+    id: string;
+    kind: "note-body";
+    file: string;
+};
+interface PhonemeGroup {
+    id: string;
+    name: string;
+    phonemes: string[];
+    /** Whether this group affects chart coloring and grouping. */
+    active: boolean;
+}
+interface PhonologyConfig {
+    mode: "custom" | "lexurgy";
+    groups: PhonemeGroup[];
+    lexurgyFile: string;
+    /** Lexurgy selector keys affecting chart colors, e.g. `feature:place`, `class:stop`. */
+    lexurgySelectors: string[];
+    /** True once the user has explicitly toggled selectors (prevents re-auto-selecting when cleared). */
+    lexurgySelectorsCustomized?: boolean;
+    caseSensitive: boolean;
+}
+interface PhonemeStatsDoc {
+    inputs: PhonStatsInput[];
+    phonology: PhonologyConfig;
+}
+declare function readPhonemeStatsDoc(source: string): PhonemeStatsDoc;
+
+interface GroupLegendEntry {
+    key: string;
+    label: string;
+    color: string;
+    /** Number of distinct phoneme types in this group. */
+    phonemeCount: number;
+}
+interface PhonemeRow {
+    phoneme: string;
+    count: number;
+    /** Fraction of all phoneme tokens (0..1). */
+    share: number;
+    /** Number of words containing this phoneme at least once. */
+    wordCount: number;
+    /** Fraction of analyzed words containing this phoneme (0..1). */
+    wordShare: number;
+    initial: number;
+    medial: number;
+    final: number;
+    groupKey?: string;
+    groupLabel?: string;
+    color?: string;
+}
+interface BigramRow {
+    pair: string;
+    first: string;
+    second: string;
+    count: number;
+    share: number;
+}
+interface LengthBucket {
+    length: number;
+    words: number;
+    share: number;
+}
+interface UnmatchedEntry {
+    text: string;
+    count: number;
+}
+interface PhonemeStatsReport {
+    inventoryMode: "custom" | "lexurgy" | "auto";
+    totalWords: number;
+    uniqueWords: number;
+    totalTokens: number;
+    uniquePhonemes: number;
+    inventorySize: number;
+    averageWordLength: number;
+    phonemes: PhonemeRow[];
+    bigrams: BigramRow[];
+    lengths: LengthBucket[];
+    legend: GroupLegendEntry[];
+    unusedPhonemes: string[];
+    unmatched: UnmatchedEntry[];
+}
+interface AnalyzeWordsOptions {
+    inventoryMode: "custom" | "lexurgy";
+    /** Explicit phonemes/digraphs/trigraphs (empty in custom mode enables automatic grapheme mode). */
+    phonemes: readonly string[];
+    /** Custom user-defined phoneme groups (used for coloring/filtering in custom mode). */
+    customGroups?: readonly PhonemeGroup[];
+    /** Extracted Lexurgy phonology (supplies diacritics, features, and classes in Lexurgy mode). */
+    lexurgy?: LexurgyPhonology | null;
+    /** Active Lexurgy selectors affecting chart grouping/colors (`feature:<name>` or `class:<name>`). */
+    lexurgySelectors?: readonly string[];
+    caseSensitive?: boolean;
+}
+declare function analyzeWords(words: readonly string[], options: AnalyzeWordsOptions): PhonemeStatsReport;
+
+interface PhonstatsRenderPayload {
+    title?: string;
+    mode: PhonemeStatsReport["inventoryMode"];
+    caseSensitive: boolean;
+    lexurgyFile?: string;
+    sourceNoteCount: number;
+    warnings: string[];
+    report: PhonemeStatsReport;
+}
+/**
+ * Evaluate a `.phonstats` JSON document against Quartz's published notes and optional
+ * `contentDir` (for `.lsc` files and note bodies), returning the serializable report payload.
+ */
+declare function evaluatePhonstatsSource(source: string, content: readonly ProcessedContent[], contentDir?: string, title?: string): {
+    payload?: PhonstatsRenderPayload;
+    error?: string;
+};
+/**
+ * Build CSP-safe HAST (zero inline `style` attributes) for a `.phonstats` viewer.
+ * Hydrated interactively by `langscape-views.inline.ts` with bar chart, hover tooltips,
+ * group/feature-tensor filters, view/metric switchers, and sideways wheel scroll.
+ */
+declare function buildPhonstatsHast(source: string, content: readonly ProcessedContent[], contentDir?: string, opts?: {
+    title?: string;
+    embedded?: boolean;
+}): Element;
+
+interface LashRenderOptions {
+    title?: string;
+    embedded?: boolean;
+    /** Optional resolver converting a vault file path (e.g. `Changes/Demo.lsc`) to an href if published. */
+    resolveFileHref?: (vaultPath: string) => string | null;
+}
+/** Build syntax-highlighted line-numbered HAST for Lash source code. */
+declare function buildLashCodeHast(source: string): Element;
+/**
+ * Build read-only interactive HAST for a `.lash` automation script (Visual Builder cards +
+ * syntax-highlighted Code tab + Copy button). Zero inline styles, 100% CSP compliant.
+ */
+declare function buildLashHast(source: string, opts?: LashRenderOptions): Element;
+
+type Field = {
+    owner: string;
+    key: string;
+};
+type Expression = {
+    line: number;
+} & ({
+    kind: "text";
+    value: string;
+} | {
+    kind: "ref";
+    name: string;
+} | {
+    kind: "call";
+    callee: string;
+    args: Expression[];
+} | {
+    kind: "property";
+    field: Field;
+} | {
+    kind: "note";
+    assignments: Assignment[];
+} | {
+    kind: "lexer";
+    keys: Field;
+    values: Field;
+} | {
+    kind: "merge";
+    left: Expression;
+    right: Expression;
+} | {
+    kind: "pipe";
+    input: Expression;
+    stage: Expression;
+});
+type Assignment = {
+    field: Field;
+    fields?: Field[];
+    value: Expression;
+};
+type Destination = {
+    kind: "file";
+    path: string;
+    line: number;
+} | {
+    kind: "property";
+    field: Field;
+    line: number;
+};
+interface PipelineBranch {
+    value: Expression;
+    destinations: Destination[];
+}
+interface MultiInputPipeline {
+    sources: Expression[];
+    merges: Expression[];
+    stages: Expression[];
+    inPlace: boolean;
+    extraDestinations: Destination[];
+}
+type Pipeline = {
+    value: Expression;
+    destination?: Destination;
+    destinations?: Destination[];
+    branches?: PipelineBranch[];
+    multiInputs?: MultiInputPipeline;
+};
+/** Parse the entire script before evaluating anything. Lower both arrow directions to one AST. */
+declare function parseLash(source: string): Pipeline[];
+
+type VisualMiniSource = {
+    kind: "base-property";
+    property: string;
+} | {
+    kind: "text";
+    value: string;
+} | {
+    kind: "arg";
+    index: number;
+} | {
+    kind: "file-property";
+    targetKind: "file" | "binding";
+    target: string;
+    property: string;
+} | {
+    kind: "lash-call";
+    script: string;
+} | {
+    kind: "raw";
+    code: string;
+};
+type VisualMiniStage = {
+    id: string;
+    kind: "lsc";
+    file: string;
+} | {
+    id: string;
+    kind: "lexer";
+    folder: string;
+    keyProperty: string;
+    valueFolder?: string;
+    valueProperty: string;
+} | {
+    id: string;
+    kind: "lash";
+    script: string;
+} | {
+    id: string;
+    kind: "print";
+} | {
+    id: string;
+    kind: "raw";
+    code: string;
+};
+interface VisualMiniExpr {
+    source: VisualMiniSource;
+    stages: VisualMiniStage[];
+}
+type VisualPropertyDestination = {
+    kind: "property";
+    property: string;
+} | {
+    kind: "same";
+};
+/** Recursive inner pipeline inside a note C-block: source -> stages -> destinations. */
+interface VisualPropertyFlow {
+    id: string;
+    source: VisualMiniSource | null;
+    stages: VisualMiniStage[];
+    destinations: VisualPropertyDestination[];
+}
+type VisualSource = {
+    kind: "folder-notes";
+    folder: string;
+    binding: string;
+} | {
+    kind: "file";
+    path: string;
+} | {
+    kind: "property";
+    targetKind: "folder" | "file" | "binding";
+    target: string;
+    binding: string;
+    property: string;
+} | {
+    kind: "binding";
+    name: string;
+} | {
+    kind: "new-note";
+    flows: VisualPropertyFlow[];
+} | {
+    kind: "text";
+    value: string;
+} | {
+    kind: "arg";
+    index: number;
+} | {
+    kind: "lash-call";
+    script: string;
+    args: VisualMiniExpr[];
+} | {
+    kind: "raw";
+    code: string;
+};
+type VisualStep = {
+    id: string;
+    kind: "select-property";
+    property: string;
+} | {
+    id: string;
+    kind: "update-properties";
+    mode: "pipe" | "merge";
+    owner?: string;
+    flows: VisualPropertyFlow[];
+} | {
+    id: string;
+    kind: "merge-note";
+    targetKind: "file" | "folder" | "binding" | "raw";
+    target: string;
+    binding: string;
+} | {
+    id: string;
+    kind: "lsc";
+    file: string;
+} | {
+    id: string;
+    kind: "lexer";
+    folder: string;
+    keyProperty: string;
+    valueFolder?: string;
+    valueProperty: string;
+} | {
+    id: string;
+    kind: "lash";
+    script: string;
+    args: VisualMiniExpr[];
+} | {
+    id: string;
+    kind: "print";
+} | {
+    id: string;
+    kind: "raw-stage";
+    op: ">" | "+";
+    code: string;
+};
+type VisualDestination = {
+    kind: "in-place";
+} | {
+    kind: "print";
+} | {
+    kind: "folder-notes";
+    folder: string;
+    binding: string;
+} | {
+    kind: "file";
+    path: string;
+} | {
+    kind: "property";
+    targetKind: "folder" | "file" | "binding";
+    target: string;
+    binding: string;
+    property: string;
+} | {
+    kind: "raw";
+    code: string;
+};
+interface VisualPipeline {
+    id: string;
+    sources: VisualSource[];
+    steps: VisualStep[];
+    destinations: VisualDestination[];
+}
+interface VisualScript {
+    pipelines: VisualPipeline[];
+}
+
+/** Convert Lash source text into an editable VisualScript. Throws if Lash syntax is invalid. */
+declare function lashToVisual(source: string): VisualScript;
+
+type LashTokenTag = "comment" | "string" | "operator" | "punctuation" | "keyword" | "variable" | "property" | "stage" | "path";
+interface LashToken {
+    from: number;
+    to: number;
+    tag: LashTokenTag;
+}
+/**
+ * Forgiving line tokenizer for Lash syntax highlighting.
+ * Never throws on incomplete input while the user is editing.
+ */
+declare function tokenizeLashLine(line: string): LashToken[];
+
+interface LexurgyRenderOptions {
+    title?: string;
+    embedded?: boolean;
+}
+/**
+ * Build syntax-highlighted line-numbered HAST for a Lexurgy `.lsc` sound-change file
+ * (or fenced `lsc` / `lexurgy` code block). Zero inline styles, 100% CSP compliant.
+ */
+declare function buildLexurgyHast(source: string, opts?: LexurgyRenderOptions): Element;
+
+type LexurgyTokenTag = "comment" | "keyword" | "ruleName" | "featureName" | "featureValue" | "elementName" | "elementRef" | "capture" | "operator" | "punctuation" | "symbol" | "number" | "text";
+interface LexurgyToken {
+    from: number;
+    to: number;
+    tag: LexurgyTokenTag;
+}
+interface LexurgyHighlightState {
+    /** Declaration active on the current line. */
+    decl?: string;
+    /** Square-bracket matrix nesting. */
+    matrixDepth: number;
+    /** Parentheses in a `Feature name (a, b)` value list. */
+    featureListDepth: number;
+    /** Brace nesting for `Class name { ... }`. */
+    braceDepth: number;
+}
+/**
+ * Independent Lexurgy tokenizer.
+ *
+ * The Lexurgy web editor's grammar is GPL-3.0, so this is not a copy of it;
+ * it is a small tokenizer written against the documented SC syntax. It is
+ * intentionally forgiving, because this editor accepts half-written files.
+ */
+declare function tokenizeLexurgyLine(line: string, state: LexurgyHighlightState): LexurgyToken[];
+declare function initialLexurgyState(): LexurgyHighlightState;
+
+export { type DomTableRow, type FindFontSpansOptions, type FontCatalog, FontDirection, type FontInspection, FontRecord, type FontSpan, type FontSpanSegment, Langscape, LangscapeOptions, type LangscapePluginInstance, type LexurgyPhonology, type MarkdownTable, type MergeGroup, type ParsedFontNames, type PhonemeStatsDoc, type PhonemeStatsReport, type SyntaxTreeLabelSegment, type SyntaxTreeNode, type TableAlign, type TableCell, type TableLayout, TreeAlignment, type UnclosedFontOpener, analyzeWords, buildFontFaceCss, buildLashCodeHast, buildLashHast, buildLexurgyHast, buildPhonstatsHast, buildSyntaxTreeHast, classNameForId, createFontCatalog, Langscape as default, escapeCssString, evaluatePhonstatsSource, extractLexurgyPhonology, findFontSpans, findTables, findUnclosedFontOpener, fontDirection, fontElementProperties, fontFaceSource, fontFamilyAttribute, fontFamilyValue, fontFormatFromPath, formatFontSpan, hasFontMarkup, hasMarkers, hasMerges, humanizeFontFilename, initialLexurgyState, inspectFontData, isAudioOnlyWebmBytes, isAudioOnlyWebmFile, isEscaped, isFontFile, isRtlDirection, isVerticalDirection, lashToVisual, loadFontCatalog, makeFontId, normalizeFontDirection, noteFontCssClasses, parseFontNames, parseFontSpanSegments, parseLash, parseSyntaxTreeLabel, parseSyntaxTreeLine, parseTableAt, readPhonemeStatsDoc, resolveLayout, sanitizeFamilyName, serializeSyntaxTree, slugify, tableFromDomRows, tokenizeLashLine, tokenizeLexurgyLine, unescapeOpeners };

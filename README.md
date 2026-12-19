@@ -1,6 +1,6 @@
 # @langscape/quartz
 
-Quartz v5 transformer plugin for **[Langscape](https://github.com/KeylimeVI/Langscape)** (the conlanger's toolkit for Obsidian). Publish Obsidian notes that use Langscape's custom writing-system fonts, writing directions, syntax trees, merged Markdown tables, and audio recordings directly to a Quartz v5 static site with 1:1 visual fidelity.
+Quartz v5 transformer & page-type plugin for **[Langscape](https://github.com/KeylimeVI/Langscape)** (the conlanger's toolkit for Obsidian). Publish Obsidian notes and Langscape views—custom writing-system fonts, writing directions, syntax trees, merged Markdown tables, WebM audio recordings, phoneme statistics (`.phonstats`), Lash automation pipelines (`.lash`), and Lexurgy sound changes (`.lsc`)—directly to a Quartz v5 static site with 1:1 visual fidelity.
 
 ## Features
 
@@ -20,6 +20,14 @@ Quartz v5 transformer plugin for **[Langscape](https://github.com/KeylimeVI/Lang
   - Unifies header-crossing vertical merges into `<tbody>` so `rowspan` works cleanly across the header/body boundary.
 - **Audio-only `.webm` recordings**
   - Inspects EBML/WebM track headers and upgrades audio-only `.webm` embeds (such as clips recorded by Langscape's Quick Audio Recorder) from `<video>` to `<audio>`, while keeping real `.webm` videos as `<video>`.
+- **Custom fonts inside Obsidian Bases (`.base`)**
+  - Transforms `{nickname: text}` / `{font:Name|text}` / `'''nickname text'''` spans inside Obsidian Base dictionary tables, cards, and lists rendered by `@quartz-community/bases-page`.
+- **Phoneme Statistics Viewer (`.phonstats`)**
+  - Renders standalone `.phonstats` pages (listed in Explorer & Search), `![[Stats.phonstats]]` embeds, and fenced ```` ```phonstats ```` blocks with an interactive bar chart, hover tooltips, custom group & Lexurgy feature-tensor coloring and filtering, Phonemes / Bigrams / Word-lengths views, positional/word-coverage metrics, optional table toggle, and sideways wheel scrolling.
+- **Lash Automation Viewer (`.lash`)**
+  - Renders standalone `.lash` pages, `![[Script.lash]]` embeds, and fenced ```` ```lash ```` blocks with read-only **Visual** pipeline cards and a syntax-highlighted **Code** tab + Copy button, linking referenced `.lsc` and `.lash` files when published.
+- **Lexurgy Sound Changes Viewer (`.lsc`)**
+  - Renders `.lsc` files, `![[Changes.lsc]]` embeds, and fenced ```` ```lsc ```` / ```` ```lexurgy ```` blocks with rule outline pills, Lexurgy syntax highlighting, and a Copy button.
 
 ## Installation
 
@@ -64,6 +72,9 @@ plugins:
       enableTrees: true
       enableTables: true
       enableAudioWebmFix: true
+      enablePhonstats: true
+      enableLash: true
+      enableLexurgy: true
       treeAlignment: center # "center" | "left"
       settingsPath: ""      # optional path to langscape.json or data.json
       fontDirs: []          # optional extra folders to scan for font files
@@ -88,6 +99,9 @@ plugins:
 | `enableTrees` | `boolean` | `true` | Transform `{tree: ...}` lines into syntax tree diagrams with SVG connectors. |
 | `enableTables` | `boolean` | `true` | Transform `<`, `^`, `>` table merge markers into semantic `colspan`/`rowspan` tables. |
 | `enableAudioWebmFix` | `boolean` | `true` | Render audio-only `.webm` embeds as `<audio>` instead of `<video>`. |
+| `enablePhonstats` | `boolean` | `true` | Render `.phonstats` pages, embeds, and fenced blocks as interactive phoneme statistics viewers. |
+| `enableLash` | `boolean` | `true` | Render `.lash` pages, embeds, and fenced blocks with Visual pipeline cards and highlighted Code tabs. |
+| `enableLexurgy` | `boolean` | `true` | Render `.lsc` pages, embeds, and fenced blocks with Lexurgy syntax highlighting. |
 | `treeAlignment` | `"center" \| "left"` | `"center"` | Default alignment for syntax trees (falls back to `treeAlignment` in `langscape.json`/`data.json` if unset). |
 | `settingsPath` | `string` | `""` | Explicit path to a Langscape `data.json` or `langscape.json` file. |
 | `fontDirs` | `string[]` | `[]` | Additional directories outside `content/` to scan for font files. |

@@ -81,6 +81,12 @@ interface LangscapeOptions {
     enableTables: boolean;
     /** Upgrade audio-only `.webm` embeds (e.g. Langscape Quick Audio Recorder) to `<audio>`. */
     enableAudioWebmFix: boolean;
+    /** Render `.phonstats` files, embeds, and `phonstats` code blocks as interactive phoneme statistics viewers. */
+    enablePhonstats: boolean;
+    /** Render `.lash` files, embeds, and `lash` code blocks as read-only Visual + Code views. */
+    enableLash: boolean;
+    /** Render `.lsc` files, embeds, and `lsc`/`lexurgy` code blocks with Lexurgy syntax highlighting. */
+    enableLexurgy: boolean;
     /** Default alignment for syntax trees (`"center"` or `"left"`). */
     treeAlignment: TreeAlignment;
     /**

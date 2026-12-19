@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Root as MdastRoot, Content as MdastContent, Parent as MdastParent, Text as MdastText } from "mdast";
 import type { Element as HastElement, ElementContent, Root as HastRoot } from "hast";
+import type { Properties } from "hast";
 import type { Plugin } from "unified";
 import type { VFile } from "vfile";
 import { visit } from "unist-util-visit";
@@ -839,4 +840,76 @@ export function applyTranscludedNoteFonts(
       targetContainer.properties["data-langscape-no-header-bold"] = "true";
     }
   });
+}
+
+const HAST_SKIP_TAGS = new Set(["code", "pre", "script", "style", "svg", "textarea"]);
+const HAST_SKIP_CLASSES = new Set([
+  "langscape-font",
+  "langscape-ps-root",
+  "langscape-lash-root",
+  "langscape-lsc-root",
+]);
+
+/**
+ * Transform `{nick: text}`, `{font:Name|text}`, and `'''nick text'''` spans inside plain HAST
+ * text nodes (for example, Obsidian Base dictionary cells rendered by `@quartz-community/bases-page`).
+ */
+export function applyFontsToHast(root: HastRoot, catalog: FontCatalog): void {
+  if (catalog.records.length === 0) return;
+
+  const walk = (parent: HastRoot | HastElement) => {
+    if (!Array.isArray(parent.children)) return;
+    const next: ElementContent[] = [];
+    let changed = false;
+
+    for (const child of parent.children) {
+      if (child.type === "element") {
+        const classes = classListOf(child);
+        if (
+          !HAST_SKIP_TAGS.has(child.tagName.toLowerCase()) &&
+          !classes.some((c) => HAST_SKIP_CLASSES.has(c))
+        ) {
+          walk(child);
+        }
+        next.push(child);
+        continue;
+      }
+      if (child.type === "text" && hasFontMarkup(child.value)) {
+        const segments = parseFontSpanSegments(child.value, (id) => Boolean(catalog.find(id)));
+        if (segments.some((seg) => seg.type === "span")) {
+          changed = true;
+          for (const seg of segments) {
+            if (seg.type === "text") {
+              if (seg.text) next.push({ type: "text", value: seg.text });
+            } else {
+              const record = seg.name ? catalog.find(seg.name) : undefined;
+              if (!record) {
+                next.push({ type: "text", value: seg.text });
+                continue;
+              }
+              const props: Properties = fontElementProperties(
+                record,
+                false,
+                seg.text.includes("\n"),
+              );
+              next.push({
+                type: "element",
+                tagName: "span",
+                properties: props,
+                children: [{ type: "text", value: seg.text }],
+              });
+            }
+          }
+          continue;
+        }
+      }
+      next.push(child as ElementContent);
+    }
+
+    if (changed) {
+      parent.children = next;
+    }
+  };
+
+  walk(root);
 }

@@ -1,7 +1,7 @@
 {
   "name": "@langscape/quartz",
-  "version": "0.1.0",
-  "description": "Quartz v5 transformer plugin for Langscape: custom writing-system fonts and directions, syntax trees, merged Markdown tables, and audio-only WebM embeds.",
+  "version": "0.2.0",
+  "description": "Quartz v5 transformer & page-type plugin for Langscape: custom writing-system fonts and directions, syntax trees, merged Markdown tables, WebM audio, phoneme statistics (.phonstats), Lash scripts (.lash), and Lexurgy (.lsc).",
   "type": "module",
   "license": "MIT",
   "author": "KeylimeVI",
@@ -55,9 +55,13 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
+    "preact": "^10.0.0",
     "vfile": "^6.0.3"
   },
   "peerDependenciesMeta": {
+    "preact": {
+      "optional": true
+    },
     "vfile": {
       "optional": true
     }
@@ -79,6 +83,7 @@
     "hast-util-to-html": "^9.0.5",
     "jsdom": "^26.1.0",
     "mdast-util-to-string": "^4.0.0",
+    "preact": "^10.29.8",
     "rehype-stringify": "^10.0.1",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
@@ -93,9 +98,12 @@
   "quartz": {
     "name": "langscape",
     "displayName": "Langscape",
-    "description": "Custom writing-system fonts and directions, syntax trees ({tree: ...}), merged Markdown tables (<, ^, >), and audio-only WebM embeds from Langscape.",
-    "category": "transformer",
-    "version": "0.1.0",
+    "description": "Custom writing-system fonts and directions, syntax trees ({tree: ...}), merged Markdown tables (<, ^, >), audio-only WebM embeds, phoneme statistics (.phonstats), Lash automation (.lash), and Lexurgy (.lsc) views from Langscape.",
+    "category": [
+      "transformer",
+      "pageType"
+    ],
+    "version": "0.2.0",
     "quartzVersion": ">=5.1.0",
     "dependencies": [],
     "defaultOrder": 25,
@@ -105,6 +113,9 @@
       "enableTrees": true,
       "enableTables": true,
       "enableAudioWebmFix": true,
+      "enablePhonstats": true,
+      "enableLash": true,
+      "enableLexurgy": true,
       "treeAlignment": "center",
       "settingsPath": "",
       "fontDirs": [],
@@ -130,6 +141,18 @@
         "enableAudioWebmFix": {
           "type": "boolean",
           "description": "Upgrade audio-only .webm embeds (such as Langscape Quick Audio Recorder clips) from <video> to <audio>."
+        },
+        "enablePhonstats": {
+          "type": "boolean",
+          "description": "Render .phonstats files, embeds, and phonstats fenced blocks as interactive phoneme statistics viewers."
+        },
+        "enableLash": {
+          "type": "boolean",
+          "description": "Render .lash files, embeds, and lash fenced blocks with read-only Visual pipeline cards and syntax-highlighted Code tabs."
+        },
+        "enableLexurgy": {
+          "type": "boolean",
+          "description": "Render .lsc files, embeds, and lsc/lexurgy fenced blocks with Lexurgy syntax highlighting."
         },
         "treeAlignment": {
           "type": "string",
@@ -217,6 +240,18 @@
         "type": "boolean",
         "description": "Render audio-only .webm recordings as <audio>"
       },
+      "enablePhonstats": {
+        "type": "boolean",
+        "description": "Render .phonstats phoneme statistics pages and embeds"
+      },
+      "enableLash": {
+        "type": "boolean",
+        "description": "Render .lash Visual + Code pages and embeds"
+      },
+      "enableLexurgy": {
+        "type": "boolean",
+        "description": "Render .lsc Lexurgy sound-change pages and embeds"
+      },
       "treeAlignment": {
         "type": "enum",
         "values": [
@@ -243,7 +278,10 @@
           ".langscape-font",
           ".langscape-note-font",
           ".langscape-tree-block",
-          ".langscape-merged-table"
+          ".langscape-merged-table",
+          ".langscape-ps-root",
+          ".langscape-lash-root",
+          ".langscape-lsc-root"
         ]
       }
     }

@@ -301,6 +301,9 @@ describe("Custom font spans, blocks, directions, and frontmatter", () => {
       enableTrees: false,
       enableTables: false,
       enableAudioWebmFix: false,
+      enablePhonstats: false,
+      enableLash: false,
+      enableLexurgy: false,
     });
 
     expect(plugin.markdownPlugins!(ctx)).toHaveLength(0);
